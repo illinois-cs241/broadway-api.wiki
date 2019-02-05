@@ -15,6 +15,20 @@ Usually represents the grading of a single assignment. Consists of the following
 * **Post-processing job**: This is optional. This is executed after all student jobs have finished. The grading run is marked as failed if this job fails.
 
 ## Worker Nodes
-The Broadway graders communicate with the API by making requests. We keep track of alive worker nodes using the heartbeat protocol. The worker nodes are currently not capable of listening to requests. So the API can not notify them when events occur (like a grading job is ready to run). The worker nodes are responsible for:
-- Polling grading jobs from the API (once they are available) and run those grading jobs. They have to check periodically with the API if a grading job is available by making periodic requests.
-- Send periodic heartbeats.
+The [Broadway Graders](https://github.com/illinois-cs241/broadway-grader) communicate with the API by making requests. We keep track of alive worker nodes using the heartbeat protocol. The worker nodes are currently not capable of listening to requests. So the API can not notify them when events occur (like a grading job is ready to run). As a result, all the communication is designed to be initiated by the grader.
+The worker nodes are responsible for:
+- Polling grading jobs from the API (once they are available) and run those grading jobs. They have to check periodically with the API if a grading job is available by making periodic requests. If there is a job on the queue, it will be immediately sent back as a response to the request.
+- Once a grader has successfully received a grading job to run, they should send the results of the grading job back to the API after they are done executing the job. Once the API receives the results, it will mark the job as succeeded/failed and schedule the next batch of jobs appropriately. For example, the API receives the results for the pre-processing job and the job was successful, it will then schedule the student jobs.
+- Send periodic heartbeats. The API merely updates the worker node's state here.
+
+## Failure Detection
+The API expects a heartbeat every `HEARTBEAT_INTERVAL` seconds (specified in the config). If a worker node does not send a heartbeat in `2 * HEARTBEAT_INTERVAL` seconds, the API declares it dead. The API checks for dead worker nodes every `HEARTBEAT_INTERVAL` seconds using periodic callbacks. In case the grader crashes while executing a grading job, the API will declare it dead (since it will stop receiving heartbeats) and will mark that grading job as failed.
+
+## Job Queue
+The scheduling is done by pushing the grading jobs onto a queue once they are ready to be run. The graders **poll** this queue periodically. The status code for the poll request is set to `QUEUE_EMPTY_CODE` if the queue is empty.
+
+The following properties have to be satisfied for a grading job to be on the queue:
+- A student-job is on the queue if and only if no pre-processing job exists for this grading run or if it does exist then the pre-processing job should have already been executed and marked as succeeded.
+- The post-processing job is on the queue if and only if all student jobs have been executed and marked as succeeded or failed.
+
+The queue allows for concurrent runs from multiple courses. The job queue can be populated with grading jobs belonging to different grading runs as long as the above properties hold true.
