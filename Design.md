@@ -26,9 +26,18 @@ The API expects a heartbeat every `HEARTBEAT_INTERVAL` seconds (specified in the
 
 ## Job Queue
 The scheduling is done by pushing the grading jobs onto a queue once they are ready to be run. The graders **poll** this queue periodically. The status code for the poll request is set to `QUEUE_EMPTY_CODE` if the queue is empty.
-
+:
 The following properties have to be satisfied for a grading job to be on the queue:
-- A student-job is on the queue if and only if no pre-processing job exists for this grading run or if it does exist then the pre-processing job should have already been executed and marked as succeeded.
+- A student-job is on the queue if and only if either: 
+    - no pre-processing job exists for the grading run
+    - the pre-processing job exists for the grading run and has already been executed and marked as succeeded
 - The post-processing job is on the queue if and only if all student jobs have been executed and marked as succeeded or failed.
 
 The queue allows for concurrent runs from multiple courses. The job queue can be populated with grading jobs belonging to different grading runs as long as the above properties hold true.
+
+## Authentication
+All requests are authorized through auth tokens which are passed in the header of the requests.
+
+A **cluster token** is determined when the API is started. This cluster token is used to authenticate requests from the graders. Hence all the worker endpoints are authenticated with the cluster token. This cluster token has to be handed to the graders to start them. 
+
+On the other hand, each course can specify a list of tokens. They can use any of these to make requests. This prevents courses from starting grading runs for each other maintains privacy.
