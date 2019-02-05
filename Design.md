@@ -15,7 +15,7 @@ Usually represents the grading of a single assignment. Consists of the following
 * **Post-processing job**: This is optional. This is executed after all student jobs have finished. The grading run is marked as failed if this job fails.
 
 ## Worker Nodes
-The [Broadway Graders](https://github.com/illinois-cs241/broadway-grader) communicate with the API by making requests. We keep track of alive worker nodes using the heartbeat protocol. The worker nodes are currently not capable of listening to requests. So the API can not notify them when events occur (like a grading job is ready to run). As a result, all the communication is designed to be initiated by the grader.
+The [Broadway Graders](https://github.com/illinois-cs241/broadway-grader) communicate with the API by making requests. All the alive worker nodes communicating with the API form the **grading cluster**. We keep track of alive worker nodes using the heartbeat protocol. The size of the grading cluster can be scaled up or down based on requirement. The worker nodes are currently not capable of listening to requests. So the API can not notify them when events occur (like a grading job is ready to run). As a result, all the communication is designed to be initiated by the grader.
 The worker nodes are responsible for:
 - Polling grading jobs from the API (once they are available) and run those grading jobs. They have to check periodically with the API if a grading job is available by making periodic requests. If there is a job on the queue, it will be immediately sent back as a response to the request.
 - Once a grader has successfully received a grading job to run, they should send the results of the grading job back to the API after they are done executing the job. Once the API receives the results, it will mark the job as succeeded/failed and schedule the next batch of jobs appropriately. For example, the API receives the results for the pre-processing job and the job was successful, it will then schedule the student jobs.
@@ -41,3 +41,12 @@ All requests are authorized through auth tokens which are passed in the header o
 A **cluster token** is determined when the API is started. This cluster token is used to authenticate requests from the graders. Hence all the worker endpoints are authenticated with the cluster token. This cluster token has to be handed to the graders to start them. 
 
 On the other hand, each course can specify a list of tokens to authenticate requests pertaining to their course. They can use any of these to make requests for themselves. This prevents courses from making requests for each other and starting grading runs for each other.
+
+## Admin Role
+Note that this design entails an admin role. Only the admin has access to the MongoDB instance, API instance, cluster token, and all course tokens. The admin is responsible for:
+- Collecting the list of auth tokens for every course
+- Starting the API with course tokens
+- Extracting the cluster tokens
+- Starting the graders using the cluster token and adding them to the grading cluster.
+- Maintaining the grading cluster and keeping track of its health.
+- Scaling the grading cluster size based on system load, demand, and traffic.
