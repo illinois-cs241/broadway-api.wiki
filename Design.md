@@ -40,4 +40,4 @@ All requests are authorized through auth tokens which are passed in the header o
 
 A **cluster token** is determined when the API is started. This cluster token is used to authenticate requests from the graders. Hence all the worker endpoints are authenticated with the cluster token. This cluster token has to be handed to the graders to start them. 
 
-On the other hand, each course can specify a list of tokens. They can use any of these to make requests. This prevents courses from starting grading runs for each other maintains privacy.
+On the other hand, each course can specify a list of tokens to authenticate requests pertaining to their course. They can use any of these to make requests for themselves. This prevents courses from making requests for each other and starting grading runs for each other.
