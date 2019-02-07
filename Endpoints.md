@@ -10,5 +10,12 @@ Courses need to use the tokens they specified for themselves to the admin. Grade
 ## Client Endpoints
 These are the endpoints used by registered courses. 
 
-### Grading Config - `/api/v1/grading_config`
+### Grading Config - `/api/v1/grading_config/<course-id>/<assignment-name>`
 Used to add a grading config for an assignment under a particular course.
+
+Parameters:
+- `course-id`- unique identifier for a course
+- `assignment-name` - unique identifier for an assignment within a course
+
+GET - Returns the assignment config
+POST - Body should contain the assignment config. Saves the assignment config under the given course and assignment name.
