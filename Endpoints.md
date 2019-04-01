@@ -43,7 +43,7 @@ URI Parameters:
 
 **POST** - Body should be the run-time environment variables config. This will determine the number of student grading jobs.
 
-Response:
+Response Format:
 ```
 {
     "grading_run_id": <unique grading run id>
@@ -53,13 +53,13 @@ Response:
 ### Grading Run Status
 Used to get the grading run status
 
-Endpoint - `/api/v1/grading_run_status/[course_id]/[run_id]`
+**Endpoint** - `/api/v1/grading_run_status/[course_id]/[run_id]`
 
 URI Parameters:
 - `course_id`- unique identifier for a course
 - `run_id` - unique identifier for the grading run
 
-GET - Shows the state of all the grading jobs under this grading request. The response contains `job id` to `state` mappings. These job ids are important to get the logs for that job. Hence this endpoint can also be used to get all the job ids. 
+**GET** - Shows the state of all the grading jobs under this grading request. The response contains `job id` to `state` mappings. These job ids are important to get the logs for that job. Hence this endpoint can also be used to get all the job ids. 
 
 The grading job state is a string which will represent one of the following states:
 - QUEUED - the grading job has been added to the run queue
@@ -69,13 +69,13 @@ The grading job state is a string which will represent one of the following stat
 
 The grading run state is a string which will represent one of the following states:
 - READY - grading run is ready to be started
-- PRE_PROCESSING_STAGE - the pre processing job has been scheduled and is potentially running
+- PRE_PROCESSING_STAGE - the pre-processing job has been scheduled and is potentially running
 - STUDENTS_STAGE - the students grading jobs have been scheduled and are running (implies that if there was a pre-processing job, it was successful)
-- POST_PROCESSING_STAGE - the post processing job has been scheduled and is potentially running
+- POST_PROCESSING_STAGE - the post-processing job has been scheduled and is potentially running
 - FINISHED - Grading run is complete. pre/post processing jobs (if they existed) were successful. All grading jobs have finished executing.
 - FAILED - Grading run failed. Either pre/post processing jobs failed.
 
-Response format:
+Response Format:
 ```
 {
      "state": <grading run state>
@@ -84,5 +84,49 @@ Response format:
      "student_jobs": {
               <job-id>: <grading job state>, ...
      }
+}
+```
+
+### Grading Job Log
+Used to get the **logs from a grading job**. This will be the `stdout` and `stderr` from all the containers which were run. This is meant to be used for debugging purposes.
+
+**Endpoint** - `/api/v1/grading_job_log/[course_id]/[job_id]`
+
+URI Parameters:
+- `course_id`- the unique identifier for a course
+- `job_id` - the unique identifier for the grading job
+
+Response Format:
+```
+{
+    "stdout": <concatenation of all stdout output from the sequence of containers>,
+    "stderr": <concatenation of all stderr output from the sequence of containers>
+}
+```
+
+### Course Worker Status
+Shows the worker nodes available for a specific course filtered by the scope the user wants. This endpoint shows the worker node status (alive/dead, busy/available, number of jobs processes, hostname). Can be used to get an overview of the system health. Currently, all worker nodes are available to all courses but later we can have a quota or some policy as to how much of the grading cluster a course has access to.
+
+**Endpoint** - `/api/v1/worker/[course_id]/[scope]`
+
+URI Parameters:
+- `course_id`- the unique identifier for a course
+- `scope` - the filter applied to the response.
+
+| Scope |                       Description                       |
+|:-----:|:-------------------------------------------------------:|
+|  all  | Returns all the worker nodes available for this course. |
+
+Response Format:
+```
+{
+     "worker_nodes": [
+             {
+                  "hostname": <hostname of the machine on which the grader is running>,
+                  "jobs_processed": <number of jobs processed since joining the cluster>,
+                  "busy": <True/False>,
+                  "alive": <True/False>
+             }, ...
+       ]
 }
 ```
