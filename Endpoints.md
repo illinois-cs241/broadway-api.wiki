@@ -19,6 +19,8 @@ All API responses have the following format:
 ## Client Endpoints
 These are the endpoints used by registered courses. 
 
+----------------------------------------------------------------------------------------------------------------------
+
 ### Grading Config
 **Used to add or get the grading config** for an assignment under a particular course.
 
@@ -31,6 +33,8 @@ URI Parameters:
 **GET** - Returns the assignment config if it exists. The response body will have the exact same config that was uploaded.
 
 **POST** - Body should be the assignment config. Saves the assignment config under the given course and assignment name.
+
+----------------------------------------------------------------------------------------------------------------------
 
 ### Grading Run
 Used to **start an autograder run** for an assignment. Schedules all the grading jobs in the correct order. The preprocessing job is run first if it exists. Once that is successful, the student grading jobs are scheduled and executed parallelly across multiple graders. Once all the student grading jobs have finished executing (succeeded or failed), the post-processing job will be scheduled.
@@ -49,6 +53,8 @@ Response Format:
     "grading_run_id": <unique grading run id>
 }
 ```
+
+----------------------------------------------------------------------------------------------------------------------
 
 ### Grading Run Status
 Used to get the grading run status
@@ -87,6 +93,8 @@ Response Format:
 }
 ```
 
+----------------------------------------------------------------------------------------------------------------------
+
 ### Grading Job Log
 Used to get the **logs from a grading job**. This will be the `stdout` and `stderr` from all the containers which were run. This is meant to be used for debugging purposes.
 
@@ -103,6 +111,8 @@ Response Format:
     "stderr": <concatenation of all stderr output from the sequence of containers>
 }
 ```
+
+----------------------------------------------------------------------------------------------------------------------
 
 ### Course Worker Status
 Shows the worker nodes available for a specific course filtered by the scope the user wants. This endpoint shows the worker node status (alive/dead, busy/available, number of jobs processes, hostname). Can be used to get an overview of the system health. Currently, all worker nodes are available to all courses but later we can have a quota or some policy as to how much of the grading cluster a course has access to.
@@ -130,3 +140,4 @@ Response Format:
        ]
 }
 ```
+----------------------------------------------------------------------------------------------------------------------
