@@ -2,6 +2,8 @@
 ### Grading Stage
 A Grading stage consists of a Docker image and zero or more environment variables, some of which might consist of templates. For example, you can have an image named `autograder` and template that with an environment variable `STUDENT_ID` which specifies which student to run the autograder for. A grading stage fails if the container returns a non-zero exit code or if the container times out.
 
+[Config](../Configs#grading-stage-config)
+
 ### Grading Pipeline
 Consists of one or more grading stages which are run sequentially (as per the order specified in the array).
 
@@ -13,9 +15,12 @@ Usually represents the grading of a single assignment. Consists of the following
 * **Pre-processing job**: This is optional. This is executed before any of the other jobs are scheduled for this run. If this fails, the grading run is marked as failed and none of the other jobs are scheduled. If not defined, student jobs are scheduled right away.
 * **Student grading jobs**: Consists of many grading jobs which will be executed simultaneously. These jobs are distributed across the grading machines. Ideally, each student job grades one student. The grading run is unaffected by the failure of any of these jobs (since student's code might break things, timeout the containers, etc).
 * **Post-processing job**: This is optional. This is executed after all student jobs have finished. The grading run is marked as failed if this job fails.
+* **Environment Variables**: These environment variables are injected into every container run for a grading job for this assignment
+
+[Config](../Configs#grading-config)
 
 ## Worker Nodes
-The [Broadway Graders](https://github.com/illinois-cs241/broadway-grader) communicate with the API by making requests. All the alive worker nodes communicating with the API form the **grading cluster**. We keep track of alive worker nodes using the heartbeat protocol. The size of the grading cluster can be scaled up or down based on requirement. The worker nodes are currently not capable of listening to requests. So the API can not notify them when events occur (like a grading job is ready to run). As a result, all the communication is designed to be initiated by the grader.
+The [Broadway Graders](https://github.com/illinois-cs241/broadway-grader) communicate with the API by making requests. All the alive worker nodes communicating with the API form the **grading cluster**. We keep track of alive worker nodes using the heartbeat protocol. The size of the grading cluster can be scaled up or down based on the requirement. The worker nodes are currently not capable of listening to requests. So the API can not notify them when events occur (like a grading job is ready to run). As a result, all the communication is designed to be initiated by the grader.
 The worker nodes are responsible for:
 - Polling grading jobs from the API (once they are available) and run those grading jobs. They have to check periodically with the API if a grading job is available by making periodic requests. If there is a job on the queue, it will be immediately sent back as a response to the request.
 - Once a grader has successfully received a grading job to run, they should send the results of the grading job back to the API after they are done executing the job. Once the API receives the results, it will mark the job as succeeded/failed and schedule the next batch of jobs appropriately. For example, the API receives the results for the pre-processing job and the job was successful, it will then schedule the student jobs.
@@ -45,7 +50,7 @@ On the other hand, each course can specify a list of tokens to authenticate requ
 ## Admin Role
 Note that this design entails an admin role. Only the admin has access to the MongoDB instance, API instance, cluster token, and all course tokens. The admin is responsible for:
 - Collecting the list of auth tokens for every course
-- Starting the API with course tokens
+- Starting the API with [course tokens](../Configs#course-config)
 - Extracting the cluster tokens
 - Starting the graders using the cluster token and adding them to the grading cluster.
 - Maintaining the grading cluster and keeping track of its health.
