@@ -1,6 +1,6 @@
 Broadway involves a lot of JSON configs. This page aims to consolidate these configs in one place. Other wiki pages should be linking to these when required.
 
-## Course Config
+### Course Config
 This is an optional JSON object which can be passed on startup to indicate the courses using Broadway and their respective tokens. If this is not provided, Broadway defaults to using what's available in the database. If this is provided, it will overwrite the courses specified in the database.
 ```
 {
@@ -9,3 +9,26 @@ This is an optional JSON object which can be passed on startup to indicate the c
 }
 ```
 We allow each course to specify multiple tokens. They can authenticate their requests with any of them. This is so that if they have multiple services interacting with Broadway, each service could be using a different token. That way if a token is compromised, not all of the infrastructure is affected.
+
+### Grading Stage Config
+This defines a grading stage which is executed in a Docker container. This is used to define which Docker image to run and fine-tune its capabilities and options. This is defined in [definitions.py](../../blob/master/broadway_api/definitions.py).
+```
+{
+    "image": <Docker image name>,                              # REQUIRED
+    "env": <dict defining additional environment variables>,   # OPTIONAL: default = {}
+    "entrypoint": [<cmd>, <arg1>, <arg2>, ...],                # OPTIONAL: default = None
+    "networking": <true/false>,                                # OPTIONAL: default = true
+    "privileged": <true/false>,                                # OPTIONAL: default = false
+    "hostname": <hostname of container>,                       # OPTIONAL: default = "container"
+    "timeout": <timeout of container in seconds>,              # OPTIONAL: default = 30 seconds
+    "memory": <memory limit of container>                      # OPTIONAL: default = "2g"
+}
+```
+Notes:
+- `image`: The image should exist on [Docker Hub](https://hub.docker.com/) if not built locally on the machine running the [Broadway Graders](https://github.com/illinois-cs241/broadway-grader).
+- `env`: Dict with string key value pairs which specify the environment variables (keys) and values to be injected into the environment.
+- `entrypoint`: Container [entrypoint](https://docs.docker.com/engine/reference/builder/#entrypoint)
+- `networking`: If set to false, will [disable the entire networking stack of the container](https://docs.docker.com/network/none/). Equivalent of using the flag `--network none`. Only the loopback device is created.
+- `previledged`: If set to true, will run the container in [previledged mode](https://docs.docker.com/engine/reference/commandline/run/#full-container-capabilities---privileged).
+- `timeout`: Must be an integer. Time unit is seconds.
+- `memory`: Specify hard limit on the [memory available to the container](https://docs.docker.com/engine/reference/commandline/run/#specify-hard-limits-on-memory-available-to-containers--m---memory).
