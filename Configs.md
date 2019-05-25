@@ -26,9 +26,21 @@ This defines a grading stage which is executed in a Docker container. This is us
 ```
 Notes:
 - `image`: The image should exist on [Docker Hub](https://hub.docker.com/) if not built locally on the machine running the [Broadway Graders](https://github.com/illinois-cs241/broadway-grader).
-- `env`: Dict with string key value pairs which specify the environment variables (keys) and values to be injected into the environment.
+- `env`: Dict with string key value pairs which specify the environment variables (keys) and values to be injected into the environment. These variables will be private to only this grading stage.
 - `entrypoint`: Container [entrypoint](https://docs.docker.com/engine/reference/builder/#entrypoint)
 - `networking`: If set to false, will [disable the entire networking stack of the container](https://docs.docker.com/network/none/). Equivalent of using the flag `--network none`. Only the loopback device is created.
 - `previledged`: If set to true, will run the container in [previledged mode](https://docs.docker.com/engine/reference/commandline/run/#full-container-capabilities---privileged).
 - `timeout`: Must be an integer. Time unit is seconds.
 - `memory`: Specify hard limit on the [memory available to the container](https://docs.docker.com/engine/reference/commandline/run/#specify-hard-limits-on-memory-available-to-containers--m---memory).
+
+### Grading Config
+This specifies the grading pipelines for an assignment. This is a crucial part of Broadway design because it dictates how grading jobs will be scheduled. This must be uploaded before grading runs can be scheduled for the assignment. This is defined in [definitions.py](../../blob/master/broadway_api/definitions.py). It uses the [grading stage config](#grading-stage-config) internally.
+```
+{
+    "pre_processing_pipeline": [grading_stage_1, grading_stage_2, ...],    # OPTIONAL: default = None
+    "student_pipeline": [grading_stage_1, grading_stage_2, ...],           # REQUIRED
+    "post_processing_pipeline": [grading_stage_1, grading_stage_2, ...],   # OPTIONAL: default = None
+    "env": <dict defining additional environment variables>,               # OPTIONAL: default = {}
+}
+```
+The environment variables defined here will be global. That means they will be available in all containers belonging to grading runs of this assignment.
