@@ -1,6 +1,6 @@
 ### Authentication
 The headers of all the requests need to have the token authentication format as specified by [HTTP Authentication scheme](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication). The format is:
-```
+```json
 {
     'Authorization': 'Bearer <token>'
 }
@@ -9,7 +9,7 @@ Courses need to use the tokens they specified for themselves to the admin. Worke
 
 ### Response Format
 All API responses have the following format:
-```
+```json
 {
     'data': <body dict specified in the endpoint docs below>,
     'status': <string describing the status of this request>
@@ -48,7 +48,7 @@ URI Parameters:
 **POST** - Body should be the run-time environment variables config. This will determine the number of student grading jobs.
 
 Response Format:
-```
+```json
 {
     "grading_run_id": <unique grading run id>
 }
@@ -82,7 +82,7 @@ The grading run state is a string which will represent one of the following stat
 - FAILED - Grading run failed. Either pre/post processing jobs failed.
 
 Response Format:
-```
+```json
 {
      "state": <grading run state>
      "pre_processing_job": {<pre-processing-job-id>: <grading job state>},
@@ -105,7 +105,7 @@ URI Parameters:
 - `job_id` - the unique identifier for the grading job
 
 Response Format:
-```
+```json
 {
     "stdout": <concatenation of all stdout output from the sequence of containers>,
     "stderr": <concatenation of all stderr output from the sequence of containers>
@@ -128,7 +128,7 @@ URI Parameters:
 |  all  | Returns all the worker nodes available for this course. |
 
 Response Format:
-```
+```json
 {
      "worker_nodes": [
              {
