@@ -19,7 +19,7 @@ All API responses have the following format:
 ## Client Endpoints
 These are the endpoints used by registered courses. 
 
-----------------------------------------------------------------------------------------------------------------------
+***
 
 ### Grading Config
 **Used to add or get the grading config** for an assignment under a particular course.
@@ -30,11 +30,11 @@ URI Parameters:
 - `course_id`- unique identifier for a course
 - `assignment_name` - unique identifier for an assignment within a course
 
-**GET** - Returns the assignment config if it exists. The response body will have the exact same config that was uploaded.
+**GET** - Returns the [grading config](../Configs#grading-config) if it exists. The response body will have the exact same config that was uploaded.
 
-**POST** - Body should be the assignment config. Saves the assignment config under the given course and assignment name.
+**POST** - Body should be the [grading config](../Configs#grading-config). Saves the assignment config under the given course and assignment name.
 
-----------------------------------------------------------------------------------------------------------------------
+***
 
 ### Grading Run
 Used to **start an autograder run** for an assignment. Schedules all the grading jobs in the correct order. The preprocessing job is run first if it exists. Once that is successful, the student grading jobs are scheduled and executed parallelly across multiple graders. Once all the student grading jobs have finished executing (succeeded or failed), the post-processing job will be scheduled.
@@ -54,7 +54,7 @@ Response Format:
 }
 ```
 
-----------------------------------------------------------------------------------------------------------------------
+***
 
 ### Grading Run Status
 Used to get the grading run status
@@ -93,16 +93,18 @@ Response Format:
 }
 ```
 
-----------------------------------------------------------------------------------------------------------------------
+***
 
 ### Grading Job Log
-Used to get the **logs from a grading job**. This will be the `stdout` and `stderr` from all the containers which were run. This is meant to be used for debugging purposes.
+Used to get grading job logs.
 
 **Endpoint** - `/api/v1/grading_job_log/[course_id]/[job_id]`
 
 URI Parameters:
 - `course_id`- the unique identifier for a course
 - `job_id` - the unique identifier for the grading job
+
+**GET** - Used to get grading job logs. This will be the `stdout` and `stderr` from all the containers which were run. This is meant to be used for debugging purposes.
 
 Response Format:
 ```
@@ -112,10 +114,10 @@ Response Format:
 }
 ```
 
-----------------------------------------------------------------------------------------------------------------------
+***
 
 ### Course Worker Status
-Shows the worker nodes available for a specific course filtered by the scope the user wants. This endpoint shows the worker node status (alive/dead, busy/available, number of jobs processes, hostname). Can be used to get an overview of the system health. Currently, all worker nodes are available to all courses but later we can have a quota or some policy as to how much of the grading cluster a course has access to.
+Used to assess system health.
 
 **Endpoint** - `/api/v1/worker/[course_id]/[scope]`
 
@@ -126,6 +128,8 @@ URI Parameters:
 | Scope |                       Description                       |
 |:-----:|:-------------------------------------------------------:|
 |  all  | Returns all the worker nodes available for this course. |
+
+**GET** - Shows the worker nodes available for a specific course filtered by the scope the user wants. This endpoint shows the worker node status (alive/dead, busy/available, number of jobs processes, hostname). Can be used to get an overview of the system health. Currently, all worker nodes are available to all courses but later we can have a quota or some policy as to how much of the grading cluster a course has access to.
 
 Response Format:
 ```
@@ -140,4 +144,4 @@ Response Format:
        ]
 }
 ```
-----------------------------------------------------------------------------------------------------------------------
+***
