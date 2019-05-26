@@ -49,12 +49,13 @@ The environment variables defined here will be global. That means they will be a
 This is posted to Broadway to trigger an AG run. It specifies environment variables for all the grading jobs that will be created.
 ```
 {
-    "pre_processing_env": <dict representing env for pre processing job>,   # OPTIONAL: default = None
+    "pre_processing_env": <dict representing env for pre-processing job>,   # OPTIONAL: default = None
     "students_env": [<dict representing env for student 1's job>, ...],     # REQUIRED
-    "post_processing_env": <dict representing env for pre processing job>   # OPTIONAL: default = None
+    "post_processing_env": <dict representing env for pre-processing job>   # OPTIONAL: default = None
 }
 ```
 Notes:
+- The environment variables specified here are private to only the grading job they define. They take precedence over global env vars in [grading config](#grading-config) and [stage config](#grading-stage-config) (i.e. they will over-write env vars specified elsewhere in case it is specified multiple times)
 - `pre_processing_env`: If this is specified when the underlying [grading config](#grading-config) does not specify a pre-processing pipeline, it will result in an error.
-- `students_env`: The length of this list is the number of grading jobs which will be distributed across grading machines, each job for a student. A common pattern is for each dict to contain the student ID.
+- `students_env`: Each dictionary contains environment variables which probably describe template arguments for that student job. This is a good place to put student job specific templates, like `STUDENT_ID`, etc. The length of this list is the number of grading jobs which will be distributed across grading machines. This also acts as the grading run roster (since it contains all student IDs).
 - `post_processing_env`: If this is specified when the underlying [grading config](#grading-config) does not specify a post-processing pipeline, it will result in an error.
