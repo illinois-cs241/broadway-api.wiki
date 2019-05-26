@@ -2,7 +2,7 @@
 ### Grading Stage
 A Grading stage consists of a Docker image and zero or more environment variables, some of which might consist of templates. For example, you can have an image named `autograder` and template that with an environment variable `STUDENT_ID` which specifies which student to run the autograder for. A grading stage fails if the container returns a non-zero exit code or if the container times out.
 
-[Config](../Configs#grading-stage-config)
+[Config](../wiki/Configs#grading-stage-config)
 
 ### Grading Pipeline
 Consists of one or more grading stages which are run sequentially (as per the order specified in the array).
@@ -17,7 +17,7 @@ Usually represents the grading of a single assignment. Consists of the following
 * **Post-processing job**: This is optional. This is executed after all student jobs have finished. The grading run is marked as failed if this job fails.
 * **Environment Variables**: These environment variables are injected into every container run for a grading job for this assignment
 
-[Config](../Configs#grading-config)
+[Config](../wiki/Configs#grading-config)
 
 ## Worker Nodes
 The [Broadway Graders](https://github.com/illinois-cs241/broadway-grader) communicate with the API by making requests. All the alive worker nodes communicating with the API form the **grading cluster**. We keep track of alive worker nodes using the heartbeat protocol. The size of the grading cluster can be scaled up or down based on the requirement. The worker nodes are currently not capable of listening to requests. So the API can not notify them when events occur (like a grading job is ready to run). As a result, all the communication is designed to be initiated by the grader.
@@ -58,12 +58,12 @@ A course might want to publish grades for all students at the same time as oppos
 A course can build a service which is responsible for collecting results and publishing them. We could use the *pre-processing grading job* to register a grading run to that service. Each *student grading job* can generate a result (in any form) and post it to the service. The *post-processing stage* can just signal the service to publish the grades then.
 
 ### Automation
-We suggest that courses build a CLI which can generate the required [configs](../Configs) and ping Broadway [endpoints](../Endpoints) to trigger runs at certain times. They could also look at [Broadway On-Demand](https://github.com/illinois-cs241/broadway-on-demand) which is an open source web app built around Broadway API. It lets students request their own AG runs and lets the course staff view the grading job logs and apply various AG run policies.
+We suggest that courses build a CLI which can generate the required [configs](../wiki/Configs) and ping Broadway [endpoints](../wiki/Endpoints) to trigger runs at certain times. They could also look at [Broadway On-Demand](https://github.com/illinois-cs241/broadway-on-demand) which is an open source web app built around Broadway API. It lets students request their own AG runs and lets the course staff view the grading job logs and apply various AG run policies.
 
 ## Admin Role
 Note that this design entails an admin role. Only the admin has access to the MongoDB instance, API instance, cluster token, and all course tokens. The admin is responsible for:
 - Collecting the list of auth tokens for every course
-- Starting the API with [course tokens](../Configs#course-config)
+- Starting the API with [course tokens](../wiki/Configs#course-config)
 - Extracting the cluster tokens
 - Starting the graders using the cluster token and adding them to the grading cluster.
 - Maintaining the grading cluster and keeping track of its health.
