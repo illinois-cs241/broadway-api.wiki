@@ -22,7 +22,7 @@ These are the endpoints used by registered courses.
 ***
 
 ### Grading Config
-**Used to add or get the grading config** for an assignment under a particular course.
+Used to add or get the grading config for an assignment under a particular course.
 
 **Endpoint** - `/api/v1/grading_config/[course_id]/[assignment_name]`
 
@@ -45,7 +45,7 @@ URI Parameters:
 - `course_id`- unique identifier for a course
 - `assignment_name` - unique identifier for an assignment within a course
 
-**POST** - Body should be the run-time environment variables config. This will determine the number of student grading jobs.
+**POST** - Body should be the [run-time environment variables config](../Configs#run-time-environment-variables). This will determine the number of student grading jobs.
 
 Response Format:
 ```
