@@ -47,6 +47,19 @@ A **cluster token** is determined when the API is started. This cluster token is
 
 On the other hand, each course can specify a list of tokens to authenticate requests pertaining to their course. They can use any of these to make requests for themselves. This prevents courses from making requests for each other and starting grading runs for each other.
 
+## Design Considerations
+
+### File sharing between stages
+All containers (representing grading stages) in a grading job can share files among themselves using the `/job/` directory inside the container. Before the start of any grading job, we create a temporary directory (which is completely destroyed once the job is over) on the local FS and mount that directory onto all the containers of that grading job at path `/job/` in the container. So for example, if the first container writes to `/job/file.txt`, subsequent containers should be able to see that file at the same path.
+
+### Publishing grades at the same time
+A course might want to publish grades for all students at the same time as opposed to releasing a student's grade as soon as their grading job finishing. Sometimes grading runs might take really long and it will be unfair to some students who will get their results much later than others.
+
+A course can build a service which is responsible for collecting results and publishing them. We could use the *pre-processing grading job* to register a grading run to that service. Each *student grading job* can generate a result (in any form) and post it to the service. The *post-processing stage* can just signal the service to publish the grades then.
+
+### Automation
+We suggest that courses build a CLI which can generate the required [configs](../Configs) and ping Broadway [endpoints](../Endpoints) to trigger runs at certain times. They could also look at [Broadway On-Demand](https://github.com/illinois-cs241/broadway-on-demand) which is an open source web app built around Broadway API. It lets students request their own AG runs and lets the course staff view the grading job logs and apply various AG run policies.
+
 ## Admin Role
 Note that this design entails an admin role. Only the admin has access to the MongoDB instance, API instance, cluster token, and all course tokens. The admin is responsible for:
 - Collecting the list of auth tokens for every course
