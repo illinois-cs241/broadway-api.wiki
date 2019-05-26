@@ -30,9 +30,9 @@ URI Parameters:
 - `course_id`- unique identifier for a course
 - `assignment_name` - unique identifier for an assignment within a course
 
-**GET** - Returns the [grading config](../Configs#grading-config) if it exists. The response body will have the exact same config that was uploaded.
+**GET** - Returns the [grading config](../wiki/Configs#grading-config) if it exists. The response body will have the exact same config that was uploaded.
 
-**POST** - Body should be the [grading config](../Configs#grading-config). Saves the assignment config under the given course and assignment name.
+**POST** - Body should be the [grading config](../wiki/Configs#grading-config). Saves the assignment config under the given course and assignment name.
 
 ***
 
@@ -45,7 +45,7 @@ URI Parameters:
 - `course_id`- unique identifier for a course
 - `assignment_name` - unique identifier for an assignment within a course
 
-**POST** - Body should be the [run-time environment variables config](../Configs#run-time-environment-variables). This will determine the number of student grading jobs.
+**POST** - Body should be the [run-time environment variables config](../wiki/Configs#run-time-environment-variables). This will determine the number of student grading jobs.
 
 Response Format:
 ```
