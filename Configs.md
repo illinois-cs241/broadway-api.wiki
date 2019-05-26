@@ -44,3 +44,17 @@ This specifies the grading pipelines for an assignment. This is a crucial part o
 }
 ```
 The environment variables defined here will be global. That means they will be available in all containers belonging to grading runs of this assignment.
+
+### Run-time Environment Variables
+This is posted to Broadway to trigger an AG run. It specifies environment variables for all the grading jobs that will be created.
+```
+{
+    "pre_processing_env": <dict representing env for pre processing job>,   # OPTIONAL: default = None
+    "students_env": [<dict representing env for student 1's job>, ...],     # REQUIRED
+    "post_processing_env": <dict representing env for pre processing job>   # OPTIONAL: default = None
+}
+```
+Notes:
+- `pre_processing_env`: If this is specified when the underlying [grading config](#grading-config) does not specify a pre-processing pipeline, it will result in an error.
+- `students_env`: The length of this list is the number of grading jobs which will be distributed across grading machines, each job for a student. A common pattern is for each dict to contain the student ID.
+- `post_processing_env`: If this is specified when the underlying [grading config](#grading-config) does not specify a post-processing pipeline, it will result in an error.
