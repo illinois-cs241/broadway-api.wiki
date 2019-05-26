@@ -55,7 +55,7 @@ This is posted to Broadway to trigger an AG run. It specifies environment variab
 }
 ```
 Notes:
-- The environment variables specified here are private to only the grading job they define. They take precedence over global env vars in [grading config](#grading-config) and [stage config](#grading-stage-config) (i.e. they will over-write env vars specified elsewhere in case it is specified multiple times)
+- The environment variables specified here are private to only the grading job they define. They take precedence over global env vars in [grading config](#grading-config) and stage-specific env vars in [stage config](#grading-stage-config) (i.e. these env vars will be used in case of conflict).
 - `pre_processing_env`: If this is specified when the underlying [grading config](#grading-config) does not specify a pre-processing pipeline, it will result in an error.
 - `students_env`: Each dictionary contains environment variables which probably describe template arguments for that student job. This is a good place to put student job specific templates, like `STUDENT_ID`, etc. The length of this list is the number of grading jobs which will be distributed across grading machines. This also acts as the grading run roster (since it contains all student IDs).
 - `post_processing_env`: If this is specified when the underlying [grading config](#grading-config) does not specify a post-processing pipeline, it will result in an error.
