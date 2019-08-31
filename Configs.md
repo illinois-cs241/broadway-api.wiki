@@ -21,7 +21,8 @@ This defines a grading stage which is executed in a Docker container. This is us
     "privileged": <true/false>,                                # OPTIONAL: default = false
     "hostname": <hostname of container>,                       # OPTIONAL: default = "container"
     "timeout": <timeout of container in seconds>,              # OPTIONAL: default = 30 seconds
-    "memory": <memory limit of container>                      # OPTIONAL: default = "2g"
+    "memory": <memory limit of container>,                     # OPTIONAL: default = "2g"
+    "logs": <save the logs from this stage>                    # OPTIONAL: default = true
 }
 ```
 Notes:
